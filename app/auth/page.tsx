@@ -28,15 +28,7 @@ export default function AuthPage() {
         });
         if (error) throw error;
         
-        // Check if admin and redirect accordingly
-        const checkRes = await fetch('/api/auth/check-admin');
-        const checkData = await checkRes.json();
-        
-        if (checkData.isAdmin) {
-          window.location.href = '/studio-sambat-hq';
-        } else {
-          window.location.href = '/dashboard';
-        }
+        window.location.href = '/dashboard';
       } else {
         const { error } = await supabase.auth.signUp({
           email,

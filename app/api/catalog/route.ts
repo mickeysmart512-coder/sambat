@@ -1,47 +1,73 @@
 import { NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { isAdmin } from '@/lib/admin';
+import { getSupabaseAdminClient, getSupabasePublicClient } from '@/lib/supabase/admin';
 
-// Get all visible catalog items
 export async function GET() {
   try {
-    const catalog = await prisma.catalog.findMany({
-      where: { isVisible: true },
-      orderBy: { order: 'asc' }
-    });
-    return NextResponse.json(catalog);
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch catalog' }, { status: 500 });
+    const supabase = getSupabasePublicClient();
+    const { data, error } = await supabase
+      .from('media_assets')
+      .select('*')
+      .eq('section', 'social')
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true });
+
+    if (error) throw error;
+    return NextResponse.json(
+      (data || []).map((row: any) => ({
+        id: row.id,
+        url: row.media_url,
+        platform: row.subtitle || 'instagram',
+        isVisible: row.is_active,
+        order: row.sort_order,
+        createdAt: row.created_at,
+      }))
+    );
+  } catch {
+    return NextResponse.json([], { status: 200 });
   }
 }
 
-// Add new catalog item (Admin only)
 export async function POST(request: Request) {
   try {
-    const supabase = await createServerSupabaseClient();
-    const { data: { user } } = await supabase.auth.getUser();
-
-    if (!user) {
+    if (!(await isAdmin())) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-
-    // Check if user is admin in DB
-    const dbUser = await prisma.user.findUnique({
-      where: { email: user.email }
-    });
-
-    if (dbUser?.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    const body = await request.json();
+    const url = String(body.url || '').trim();
+    if (!/^https?:\/\//i.test(url)) {
+      return NextResponse.json({ error: 'A valid URL is required.' }, { status: 400 });
     }
+    const platform = body.platform || (url.includes('tiktok') ? 'tiktok' : 'instagram');
 
-    const { url, platform } = await request.json();
-    
-    const item = await prisma.catalog.create({
-      data: { url, platform: platform || (url.includes('tiktok') ? 'tiktok' : 'instagram') }
+    const supabase = getSupabaseAdminClient();
+    const { data, error } = await supabase
+      .from('media_assets')
+      .insert([
+        {
+          page: 'experiences',
+          section: 'social',
+          title: `${platform.toUpperCase()} Highlight`,
+          subtitle: platform,
+          media_url: url,
+          media_type: 'image',
+          orientation: 'portrait',
+          is_active: true,
+          sort_order: 0,
+        },
+      ])
+      .select()
+      .single();
+
+    if (error) throw error;
+    return NextResponse.json({
+      id: data.id,
+      url: data.media_url,
+      platform: data.subtitle,
+      isVisible: data.is_active,
+      order: data.sort_order,
     });
-
-    return NextResponse.json(item);
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to create catalog item' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Failed to create catalog item.' }, { status: 500 });
   }
 }

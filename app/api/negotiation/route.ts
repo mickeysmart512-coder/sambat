@@ -1,58 +1,106 @@
 import { NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
+import crypto from 'crypto';
+import { isAdmin } from '@/lib/admin';
+import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 
-// Admin: Generate a new negotiation code
+function generateCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = crypto.randomBytes(6);
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += chars[bytes[i] % chars.length];
+  }
+  return code;
+}
+
 export async function POST(request: Request) {
   try {
+    if (!(await isAdmin())) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const body = await request.json();
-    const { price, expiresAt } = body;
+    const price = Number(body.price);
+    if (!Number.isFinite(price) || price <= 0) {
+      return NextResponse.json({ error: 'Enter a valid agreed price above 0.' }, { status: 400 });
+    }
 
-    // Generate a 6-character alphanumeric code
-    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const expiresAt = body.expiresAt
+      ? new Date(body.expiresAt).toISOString()
+      : new Date(Date.now() + 15 * 60_000).toISOString();
 
-    const newCode = await prisma.negotiationCode.create({
-      data: {
-        code,
-        price: parseFloat(price),
-        expiresAt: new Date(expiresAt),
-      }
-    });
+    const code = generateCode();
+    const supabase = getSupabaseAdminClient();
 
-    return NextResponse.json(newCode, { status: 201 });
-  } catch (error) {
-    console.error('Failed to generate code:', error);
-    return NextResponse.json({ error: 'Failed to generate code' }, { status: 500 });
+    const { data, error } = await supabase
+      .from('negotiation_codes')
+      .insert([{ code, price, expires_at: expiresAt, is_used: false }])
+      .select('*')
+      .single();
+
+    if (error) throw error;
+    return NextResponse.json(
+      {
+        id: data.id,
+        code: data.code,
+        price: Number(data.price),
+        expiresAt: data.expires_at,
+        isUsed: data.is_used,
+      },
+      { status: 201 }
+    );
+  } catch (error: any) {
+    console.error('Generate negotiation code error:', error);
+    return NextResponse.json({ error: 'Failed to generate negotiation code.' }, { status: 500 });
   }
 }
 
-// User: Validate a negotiation code
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const code = searchParams.get('code');
+    const adminList = searchParams.get('admin') === '1';
+    const supabase = getSupabaseAdminClient();
 
+    if (adminList) {
+      if (!(await isAdmin())) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      }
+      const { data, error } = await supabase
+        .from('negotiation_codes')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(20);
+      if (error) throw error;
+      return NextResponse.json(data || []);
+    }
+
+    const code = searchParams.get('code')?.trim().toUpperCase();
     if (!code) {
-      return NextResponse.json({ error: 'Code is required' }, { status: 400 });
+      return NextResponse.json({ error: 'Code is required.' }, { status: 400 });
     }
 
-    const negotiationCode = await prisma.negotiationCode.findUnique({
-      where: { code }
+    const { data, error } = await supabase
+      .from('negotiation_codes')
+      .select('*')
+      .eq('code', code)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) return NextResponse.json({ error: 'Invalid negotiation code.' }, { status: 404 });
+    if (data.is_used) return NextResponse.json({ error: 'Code has already been used.' }, { status: 400 });
+    if (new Date() > new Date(data.expires_at)) {
+      return NextResponse.json({ error: 'Code has expired.' }, { status: 400 });
+    }
+
+    return NextResponse.json({
+      id: data.id,
+      code: data.code,
+      price: Number(data.price),
+      expiresAt: data.expires_at,
+      isUsed: data.is_used,
     });
-
-    if (!negotiationCode) {
-      return NextResponse.json({ error: 'Invalid code' }, { status: 404 });
-    }
-
-    if (negotiationCode.isUsed) {
-      return NextResponse.json({ error: 'Code has already been used' }, { status: 400 });
-    }
-
-    if (new Date() > negotiationCode.expiresAt) {
-      return NextResponse.json({ error: 'Code has expired' }, { status: 400 });
-    }
-
-    return NextResponse.json(negotiationCode);
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to validate code' }, { status: 500 });
+  } catch (error: any) {
+    console.error('Validate negotiation code error:', error);
+    return NextResponse.json({ error: 'Failed to validate code.' }, { status: 500 });
   }
 }

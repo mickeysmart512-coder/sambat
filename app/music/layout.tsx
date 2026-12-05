@@ -1,0 +1,3 @@
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: 'DJ Sambat Music', description: 'Listen to DJ Sambat mixes and request the full press kit.', openGraph: { title: 'DJ Sambat Music', description: 'Listen to DJ Sambat mixes and request the full press kit.', url: 'https://djsambat.com/music', siteName: 'DJ Sambat', images: ['/og-cover.jpg'], type: 'website' }, twitter: { card: 'summary_large_image', title: 'DJ Sambat Music', description: 'Listen to DJ Sambat mixes and request the full press kit.', images: ['/og-cover.jpg'] } };
+export default function Layout({ children }: { children: React.ReactNode }) { return children; }

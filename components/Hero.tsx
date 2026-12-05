@@ -1,3 +1,84 @@
 'use client';
 import Link from 'next/link';
-export default function Hero(){return <section className="editorial-hero"><div className="hero-image"/><div className="hero-grain"/><div className="hero-content"><p className="hero-eyebrow">LAGOS · NIGERIA · WORLDWIDE</p><h1>DJ SAMBAT<span>VIBE CONTROLLER</span>&amp; MC</h1><p className="hero-copy">High-pressure sound, crowd control and seamless energy for rooms that expect a night to remember.</p><div className="hero-actions"><Link href="/tour" className="btn-primary">Get Event Tickets</Link><Link href="/booking" className="btn-secondary">Book for Event</Link></div></div><div className="hero-marquee"><span>THE GOOD BEACH · EKO HOTEL · QUILOX · LANDMARK · THE TERRACE · IBADAN · ABUJA · LONDON · </span></div></section>}
+import { useEffect, useState } from 'react';
+
+export default function Hero() {
+  const [heroMedia, setHeroMedia] = useState<any>(null);
+  const [content, setContent] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    Promise.all([
+      fetch('/api/media?page=home&section=hero').then((res) => (res.ok ? res.json() : [])),
+      fetch('/api/site-content').then((res) => (res.ok ? res.json() : ({} as Record<string, string>))),
+    ])
+      .then(([rows, siteContent]: [any[], Record<string, string>]) => {
+        setHeroMedia(Array.isArray(rows) ? rows[0] || null : null);
+        if (siteContent && typeof siteContent === 'object') setContent(siteContent);
+      })
+      .catch(() => {});
+  }, []);
+
+  const title = heroMedia?.title || content.hero_title || 'DJ SAMBAT';
+  const subtitle = heroMedia?.subtitle || content.hero_subtitle || 'LIVE MC & DJ';
+  const eyebrow = content.hero_eyebrow || 'LAGOS · NIGERIA · AVAILABLE NATIONWIDE';
+  const copy =
+    content.hero_copy ||
+    'Live MC, crowd-control hypeman & set curator — commanding the mic alongside your resident DJ or delivering full DJ + sound sets for weddings, clubs and corporate stages.';
+  const marquee =
+    content.hero_marquee ||
+    'WEDDING RECEPTIONS · CLUB PEAK HOURS · PRIVATE CELEBRATIONS · CORPORATE STAGES · ';
+  const image = heroMedia?.media_type === 'image' ? heroMedia?.media_url : null;
+  const video = heroMedia?.media_type === 'video' ? heroMedia?.media_url : null;
+
+  return (
+    <section className="editorial-hero">
+      {video ? (
+        <video
+          src={video}
+          poster={heroMedia?.poster_url || '/images/sambat-stage-hero.jpg'}
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="hero-image"
+          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+        />
+      ) : (
+        <div
+          className="hero-image"
+          style={
+            image
+              ? {
+                  backgroundImage: `linear-gradient(0deg,#070709 2%,rgba(7,7,9,.2) 65%),url('${image}')`,
+                  backgroundPosition: 'center',
+                  backgroundSize: 'cover',
+                }
+              : undefined
+          }
+        />
+      )}
+      <div className="hero-grain" />
+      <div className="hero-content">
+        <p className="hero-eyebrow">{eyebrow}</p>
+        <h1>
+          <span className="glitch-title" data-text={title}>
+            {title}
+          </span>
+          <span>{subtitle}</span>
+        </h1>
+        <p className="hero-copy">{copy}</p>
+        <div className="hero-actions">
+          <Link href="/booking" className="btn-primary">
+            Book for Event
+          </Link>
+          <Link href="/tour" className="btn-secondary">
+            Get Show Tickets
+          </Link>
+        </div>
+      </div>
+      <div className="hero-marquee">
+        <span>{marquee}</span>
+      </div>
+    </section>
+  );
+}

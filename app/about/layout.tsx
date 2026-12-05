@@ -1,0 +1,3 @@
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: 'About DJ Sambat', description: 'Meet DJ Sambat, Lagos hypeman, MC and live crowd energy specialist.', openGraph: { title: 'About DJ Sambat', description: 'Meet DJ Sambat, Lagos hypeman, MC and live crowd energy specialist.', url: 'https://djsambat.com/about', siteName: 'DJ Sambat', images: ['/og-cover.jpg'], type: 'website' }, twitter: { card: 'summary_large_image', title: 'About DJ Sambat', description: 'Meet DJ Sambat, Lagos hypeman, MC and live crowd energy specialist.', images: ['/og-cover.jpg'] } };
+export default function Layout({ children }: { children: React.ReactNode }) { return children; }

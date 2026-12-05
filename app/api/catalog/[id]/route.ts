@@ -1,36 +1,22 @@
 import { NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-
-async function checkAdmin() {
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) return null;
-
-  const dbUser = await prisma.user.findUnique({
-    where: { email: user.email }
-  });
-
-  return dbUser?.role === 'ADMIN' ? dbUser : null;
-}
+import { isAdmin } from '@/lib/admin';
+import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 
 export async function DELETE(
-  request: Request,
+  _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const isAdmin = await checkAdmin();
-    if (!isAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
+    if (!(await isAdmin())) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     const { id } = await params;
-    await prisma.catalog.delete({
-      where: { id }
-    });
-
+    const supabase = getSupabaseAdminClient();
+    const { error } = await supabase.from('media_assets').delete().eq('id', id);
+    if (error) throw error;
     return NextResponse.json({ success: true });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to delete' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Failed to delete item.' }, { status: 500 });
   }
 }
 
@@ -39,19 +25,32 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const isAdmin = await checkAdmin();
-    if (!isAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
+    if (!(await isAdmin())) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     const { id } = await params;
     const body = await request.json();
-    
-    const item = await prisma.catalog.update({
-      where: { id },
-      data: body
-    });
+    const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    if (typeof body.isVisible === 'boolean') updates.is_active = body.isVisible;
+    if (typeof body.order === 'number') updates.sort_order = body.order;
 
-    return NextResponse.json(item);
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to update' }, { status: 500 });
+    const supabase = getSupabaseAdminClient();
+    const { data, error } = await supabase
+      .from('media_assets')
+      .update(updates)
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return NextResponse.json({
+      id: data.id,
+      url: data.media_url,
+      platform: data.subtitle,
+      isVisible: data.is_active,
+      order: data.sort_order,
+    });
+  } catch {
+    return NextResponse.json({ error: 'Failed to update item.' }, { status: 500 });
   }
 }

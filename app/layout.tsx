@@ -7,9 +7,11 @@ const syne = Syne({ subsets: ["latin"], variable: "--font-syne" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "DJ Sambat | The Ultimate Hypeman & Party Viber",
-  description: "Experience the energy with DJ Sambat. Bookings for clubs, weddings, and premium events.",
-  keywords: ["DJ Sambat", "Hypeman", "Party Viber", "Event DJ", "Booking DJ"],
+  metadataBase: new URL('https://djsambat.com'),
+  title: 'DJ Sambat | Official Site',
+  description: 'Book DJ Sambat for clubs, weddings, festivals and premium events. Explore mixes, live highlights and upcoming shows.',
+  openGraph: { title: 'DJ Sambat | Official Site', description: 'Book DJ Sambat for clubs, weddings, festivals and premium events.', url: '/', siteName: 'DJ Sambat', images: ['/og-cover.jpg'], type: 'website' },
+  twitter: { card: 'summary_large_image', title: 'DJ Sambat | Official Site', description: 'Book DJ Sambat for clubs, weddings, festivals and premium events.', images: ['/og-cover.jpg'] },
 };
 
 import Preloader from "@/components/Preloader";

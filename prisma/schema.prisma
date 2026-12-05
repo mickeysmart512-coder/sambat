@@ -167,6 +167,13 @@ model Setting {
   value String
 }
 
+model AdminLoginAttempt {
+  ipHash          String   @id
+  failures        Int      @default(0)
+  windowStartedAt DateTime
+  updatedAt       DateTime @updatedAt
+}
+
 model Catalog {
   id        String   @id @default(cuid())
   url       String   @unique

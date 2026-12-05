@@ -45,7 +45,7 @@ export default function Home() {
                 READY TO <span className="neon-text-blue">IGNITE</span> YOUR <span className="text-gradient">EVENT?</span>
               </h2>
               <p style={{ color: '#ccc', fontSize: '1.15rem', marginBottom: '2.5rem', lineHeight: 1.7 }}>
-                Don't settle for regular entertainment. Bring Nigeria's premier hypeman &amp; vibe controller to your wedding, concert, or festival stage.
+                Book a live MC and crowd-control hypeman alongside your resident DJ, or request a full DJ and sound setup for your event.
               </p>
               <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
                 <Link href="/booking" className="btn-neon-blue" style={{ fontSize: '1rem', padding: '1rem 2.5rem' }}>

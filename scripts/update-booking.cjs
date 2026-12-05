@@ -1,0 +1,15 @@
+const fs = require('node:fs');
+const path = 'components/route-pages/booking.tsx';
+let source = fs.readFileSync(path, 'utf8');
+const start = source.indexOf('const EVENT_TYPES = [');
+const end = source.indexOf('];', start) + 2;
+source = source.slice(0, start) + 'const EVENT_TYPES = SITE_CONFIG.packages;' + source.slice(end);
+source = source.replace('if (!settings) return 150000;', 'const packagePrice = SITE_CONFIG.packages.find((eventPackage) => eventPackage.id === formData.eventType)?.startingPrice ?? 150000;\n    if (!settings) return packagePrice;');
+source = source.replace("let base = parseFloat(settings[`price_${formData.eventType}`] || '150000');", 'let base = parseFloat(settings[`price_${formData.eventType}`] || String(packagePrice));');
+source = source.replace("    const waNum = (settings?.whatsapp_number || '2348000000000').replace(/[^0-9]/g, '');\n", '');
+source = source.replace("window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(message)}`, '_blank');", "window.open(buildWhatsAppUrl(message), '_blank', 'noopener,noreferrer');");
+source = source.replace('{cat.icon}', '<CalendarCheck size={24} aria-hidden="true" />').replace('{cat.desc}', '{cat.description}');
+source = source.replace('{cat.description}</p>', '{cat.description}</p><strong className="booking-package-price">{formatPackagePrice(cat.startingPrice)}</strong><ul className="booking-package-features">{cat.features.map((feature) => <li key={feature}>{feature}</li>)}</ul><small className="booking-package-travel">{SITE_CONFIG.travelTerms}</small>');
+source = source.replace("}>₦{estimatedPrice.toLocaleString()}</span>", "}>{SITE_CONFIG.showStartingPrices ? `₦${estimatedPrice.toLocaleString('en-NG')}` : 'Custom Quote'}</span>");
+source = source.replace('₦{estimatedPrice.toLocaleString()}', "{SITE_CONFIG.showStartingPrices ? `₦${estimatedPrice.toLocaleString('en-NG')}` : 'Custom Quote'}");
+fs.writeFileSync(path, source);
