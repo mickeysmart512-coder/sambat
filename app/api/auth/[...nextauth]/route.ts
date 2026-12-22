@@ -1,0 +1,15 @@
+import { NextResponse } from 'next/server';
+
+export async function GET() {
+  return NextResponse.json(
+    { error: 'NextAuth credentials flow has been deprecated. Use Supabase Auth (/auth).' },
+    { status: 410 }
+  );
+}
+
+export async function POST() {
+  return NextResponse.json(
+    { error: 'NextAuth credentials flow has been deprecated. Use Supabase Auth (/auth).' },
+    { status: 410 }
+  );
+}
