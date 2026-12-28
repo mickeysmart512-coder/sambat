@@ -42,9 +42,8 @@ function mapBooking(row: any) {
 export async function GET() {
   try {
     const adminUser = await isAdmin();
-    const supabaseAdmin = getSupabaseAdminClient();
-
     if (adminUser) {
+      const supabaseAdmin = getSupabaseAdminClient();
       const { data, error } = await supabaseAdmin
         .from('bookings')
         .select('*')
@@ -59,9 +58,10 @@ export async function GET() {
     const userEmail = authData?.user?.email?.toLowerCase();
 
     if (!userEmail) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json([]);
     }
 
+    const supabaseAdmin = getSupabaseAdminClient();
     const { data, error } = await supabaseAdmin
       .from('bookings')
       .select('*')
@@ -72,7 +72,7 @@ export async function GET() {
     return NextResponse.json((data || []).map(mapBooking));
   } catch (error: any) {
     console.error('Fetch bookings error:', error);
-    return NextResponse.json({ error: 'Failed to fetch bookings.' }, { status: 500 });
+    return NextResponse.json({ error: 'Bookings are temporarily unavailable.' }, { status: 503 });
   }
 }
 
@@ -97,8 +97,9 @@ export async function POST(request: Request) {
     const message = body.message ? String(body.message).slice(0, 2000) : null;
     const unlockCode = String(body.negotiationCode || body.unlockCode || '').trim().toUpperCase() || null;
 
-    if (fullName.length < 2 || !/^\S+@\S+\.\S+$/.test(email) || !eventDate || !venueName || !venueAddress) {
-      return NextResponse.json({ error: 'Name, valid email, date, venue name, and address are required.' }, { status: 400 });
+    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(eventDate) && !Number.isNaN(Date.parse(`${eventDate}T00:00:00`)) && new Date(`${eventDate}T00:00:00`).toISOString().slice(0, 10) === eventDate;
+    if (fullName.length < 2 || fullName.length > 120 || !/^\S+@\S+\.\S+$/.test(email) || email.length > 254 || !validDate || !venueName || venueName.length > 200 || !venueAddress || venueAddress.length > 500 || !Number.isFinite(durationHours) || durationHours < 1 || durationHours > 24 || !phone || phone.length > 40) {
+      return NextResponse.json({ error: 'Enter a valid name, email, event date, duration, venue, and contact details.' }, { status: 400 });
     }
 
     const supabase = getSupabaseAdminClient();
@@ -124,13 +125,16 @@ export async function POST(request: Request) {
     let finalAmount = 0;
     let verifiedCode: string | null = null;
 
-    const [{ data: settingsRows }, { data: stateRow }] = await Promise.all([
+    const [{ data: settingsRows, error: settingsError }, { data: stateRow, error: stateError }] = await Promise.all([
       supabase.from('settings').select('key, value'),
       supabase.from('state_prices').select('*').ilike('state_name', state || 'Lagos').maybeSingle(),
     ]);
+    if (settingsError) console.error('Booking settings lookup warning:', settingsError.message);
+    if (stateError) console.error('Booking state price lookup warning:', stateError.message);
     const settingsMap = Object.fromEntries((settingsRows || []).map((row: any) => [row.key, row.value]));
-    const packagePrice = SITE_CONFIG.packages.find((pkg) => pkg.id === eventType)?.startingPrice ?? 150000;
-    let basePrice = Number(settingsMap[`price_${eventType}`] || packagePrice);
+    const priceKey = eventType.includes('wedding') ? 'wedding' : eventType.includes('club') ? 'club' : eventType.includes('birthday') || eventType.includes('private') ? 'birthday' : eventType.includes('corporate') || eventType.includes('concert') || eventType.includes('festival') ? 'corporate' : 'corporate';
+    const packagePrice = SITE_CONFIG.packages.find((pkg) => pkg.id === priceKey)?.startingPrice ?? 150000;
+    let basePrice = Number(settingsMap[`price_${priceKey}`] || packagePrice);
     if (stateRow) basePrice = Number(stateRow.price);
     else if ((state || 'lagos').toLowerCase() !== 'lagos') basePrice += Number(settingsMap.travel_fee || 30000);
     standardAmount = basePrice;
@@ -213,7 +217,10 @@ export async function POST(request: Request) {
     return NextResponse.json(mapBooking(created), { status: 201 });
   } catch (error: any) {
     console.error('Failed to save booking:', error);
-    return NextResponse.json({ error: error?.message || 'Failed to submit booking request.' }, { status: 500 });
+    if (error instanceof SyntaxError) {
+      return NextResponse.json({ error: 'Booking details must be valid JSON.' }, { status: 400 });
+    }
+    return NextResponse.json({ error: 'We could not save your booking right now. Please try again or contact us on WhatsApp.' }, { status: 503 });
   }
 }
 

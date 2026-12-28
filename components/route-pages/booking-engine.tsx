@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useMemo, useState } from 'react';
 import Navigation from '@/components/Navigation';
@@ -27,7 +27,7 @@ export default function BookingEngine() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/api/settings').then(r=>r.ok?r.json():{}),
+      fetch('/api/settings').then(r=>r.ok?r.json():{}).catch(()=>({})),
       fetch('/api/blocked-dates').then(r=>r.ok?r.json():[]).catch(()=>[]),
       fetch('/api/bookings').then(r=>r.ok?r.json():[]).catch(()=>[]),
     ]).then(([settingsData,blockedData,bookingsData])=>{
@@ -86,7 +86,7 @@ export default function BookingEngine() {
   const dateUnavailable = blocked.some(d=>d.blocked_date===form.eventDate) || confirmedDates.includes(form.eventDate);
 
   const verifyCode=async()=>{
-    setCodeStatus('Verifying…'); setError('');
+    setCodeStatus('Verifyingâ€¦'); setError('');
     try {
       const res=await fetch('/api/bookings/verify-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:form.negotiationCode})});
       const data=await res.json();
@@ -115,12 +115,12 @@ export default function BookingEngine() {
 
   const whatsapp=()=>{
     const number=String(settings?.whatsapp_number||process.env.NEXT_PUBLIC_WHATSAPP_NUMBER||'2348000000000').replace(/\D/g,'');
-    const message=`Hi Sambat, I’d like to negotiate a booking.\nName: ${form.fullName||'[Name]'}\nDate: ${form.eventDate||'[Date]'}\nEvent: ${form.eventType}\nVenue: ${form.venueName||'[Venue]'}`;
+    const message=`Hi Sambat, Iâ€™d like to negotiate a booking.\nName: ${form.fullName||'[Name]'}\nDate: ${form.eventDate||'[Date]'}\nEvent: ${form.eventType}\nVenue: ${form.venueName||'[Venue]'}`;
     window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`,'_blank','noopener,noreferrer');
   };
 
   return <main style={{minHeight:'100vh',background:'#070709'}}><Navigation />
-    <section style={{padding:'8rem 0 5rem'}}><div className="container" style={{maxWidth:980}}>
+    <section style={{padding:'2rem 0 5rem'}}><div className="container" style={{maxWidth:980}}>
       <div style={{textAlign:'center',marginBottom:'2.5rem'}}><div className="badge-live"><CalendarCheck size={14}/> OFFICIAL BOOKING ENGINE</div><h1 className="section-title">BOOK THE <span className="text-gradient">EXPERIENCE</span></h1></div>
       {success ? <div className="glass-card" style={{padding:'3rem',textAlign:'center'}}><CheckCircle2 size={46} color="#10B981"/><h2 style={{margin:'1rem 0'}}>BOOKING RESERVED</h2><p>Reference: <strong>{success.booking.bookingRef||success.booking.reference}</strong></p><p style={{color:'#9C948E',margin:'1rem 0'}}>Complete payment to lock this date.</p><a className="btn-primary" href={success.authorizationUrl}>PROCEED TO SECURE PAYMENT</a></div> :
       <form onSubmit={submit} className="glass-card" style={{padding:'clamp(1.25rem,4vw,2.5rem)',display:'grid',gap:'1.25rem'}}>
@@ -131,7 +131,7 @@ export default function BookingEngine() {
           <label><span>Event Time</span><input type="time" required value={form.eventTime} onChange={e=>setForm({...form,eventTime:e.target.value})}/></label>
           <label><span>Duration / Package</span><select value={form.durationHours} onChange={e=>setForm({...form,durationHours:e.target.value})}><option value="2">2 Hours</option><option value="4">4 Hours</option><option value="6">6 Hours</option><option value="8">Full Day / 8 Hours</option></select></label>
         </div>
-        {dateUnavailable&&form.eventDate&&<div style={{color:'#fbbf24',fontSize:'0.85rem'}}>⚠ This date is blocked or already confirmed.</div>}
+        {dateUnavailable&&form.eventDate&&<div style={{color:'#fbbf24',fontSize:'0.85rem'}}>âš  This date is blocked or already confirmed.</div>}
 
         <div>
           <label style={{display:'flex',gap:'8px',alignItems:'center',marginBottom:'0.75rem'}}><input type="checkbox" checked={form.manualAddress} onChange={e=>setForm({...form,manualAddress:e.target.checked})}/> Enter address manually</label>
@@ -150,13 +150,13 @@ export default function BookingEngine() {
         </div>
 
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:'1rem',alignItems:'end'}}>
-          <button type="button" className="btn-secondary" onClick={whatsapp}><MessageCircle size={16}/> NEGOTIATE ON WHATSAPP</button>
+          <button type="button" className="btn-secondary" onClick={whatsapp}><MessageCircle size={16}/> WhatsApp Booking</button>
           <div><label>8-Digit Unlock Code</label><div style={{display:'flex',gap:'8px'}}><input maxLength={8} placeholder="ABCDEFGH" value={form.negotiationCode} onChange={e=>setForm({...form,negotiationCode:e.target.value.toUpperCase()})}/><button type="button" className="btn-secondary" onClick={verifyCode}>APPLY</button></div>{codeStatus&&<small style={{color:customAmount!==null?'#6ee7b7':'#fbbf24'}}>{codeStatus}</small>}</div>
         </div>
 
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'1rem',flexWrap:'wrap',borderTop:'1px solid rgba(255,255,255,.08)',paddingTop:'1.25rem'}}>
-          <div><small style={{color:'#9C948E'}}>CHECKOUT TOTAL</small><div style={{fontSize:'1.8rem',fontWeight:900,color:'#FCBF49'}}>₦{total.toLocaleString('en-NG')}</div>{customAmount!==null&&<small style={{color:'#6ee7b7'}}>Custom unlocked rate</small>}</div>
-          <button className="btn-primary" disabled={submitting||dateUnavailable||!form.venueName} type="submit">{submitting?'RESERVING…':'PROCEED TO PAYMENT'}</button>
+          <div><small style={{color:'#9C948E'}}>CHECKOUT TOTAL</small><div style={{fontSize:'1.8rem',fontWeight:900,color:'#FCBF49'}}>â‚¦{total.toLocaleString('en-NG')}</div>{customAmount!==null&&<small style={{color:'#6ee7b7'}}>Custom unlocked rate</small>}</div>
+          <button className="btn-primary" disabled={submitting||dateUnavailable||!form.venueName} type="submit">{submitting?'RESERVINGâ€¦':'PROCEED TO PAYMENT'}</button>
         </div>
       </form>}
     </div></section><Footer/></main>;

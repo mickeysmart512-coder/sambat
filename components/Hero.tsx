@@ -2,8 +2,10 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
+type HeroMedia = { title?: string; subtitle?: string; media_type?: string; media_url?: string; poster_url?: string };
+
 export default function Hero() {
-  const [heroMedia, setHeroMedia] = useState<any>(null);
+  const [heroMedia, setHeroMedia] = useState<HeroMedia | null>(null);
   const [content, setContent] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -11,7 +13,7 @@ export default function Hero() {
       fetch('/api/media?page=home&section=hero').then((res) => (res.ok ? res.json() : [])),
       fetch('/api/site-content').then((res) => (res.ok ? res.json() : ({} as Record<string, string>))),
     ])
-      .then(([rows, siteContent]: [any[], Record<string, string>]) => {
+      .then(([rows, siteContent]: [HeroMedia[], Record<string, string>]) => {
         setHeroMedia(Array.isArray(rows) ? rows[0] || null : null);
         if (siteContent && typeof siteContent === 'object') setContent(siteContent);
       })
@@ -69,10 +71,10 @@ export default function Hero() {
         <p className="hero-copy">{copy}</p>
         <div className="hero-actions">
           <Link href="/booking" className="btn-primary">
-            Book for Event
+            <span className="desktop-cta-label">Book for Event</span><span className="mobile-cta-label">Book Event</span>
           </Link>
           <Link href="/tour" className="btn-secondary">
-            Get Show Tickets
+            <span className="desktop-cta-label">Get Show Tickets</span><span className="mobile-cta-label">Get Tickets</span>
           </Link>
         </div>
       </div>

@@ -27,7 +27,8 @@ export default function MusicPage() {
   return (
     <main style={{ background: '#070709', minHeight: '100vh', color: '#fff' }}>
       <Navigation />
-      <div style={{ paddingTop: '6rem' }}>
+      <div style={{ paddingTop: '2rem' }}>
+        <div className="container"><h1 className="section-title">DJ SAMBAT <span className="text-gradient">MUSIC</span></h1></div>
         <MusicPlayer />
       </div>
 

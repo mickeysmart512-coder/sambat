@@ -76,14 +76,14 @@ function TicketsContent() {
         </div>
 
         <div className="glass-card" style={{ padding: '2rem', marginBottom: '2.5rem' }}>
-          <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
+          <div className="ticket-mode-tabs" style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
             <button
               type="button"
               onClick={() => setMode('order')}
               className={mode === 'order' ? 'btn-primary' : 'btn-secondary'}
               style={{ fontSize: '0.78rem', padding: '0.6rem 1.25rem' }}
             >
-              Find by Order Reference &amp; Email
+              Find Order
             </button>
             <button
               type="button"
@@ -91,7 +91,7 @@ function TicketsContent() {
               className={mode === 'code' ? 'btn-primary' : 'btn-secondary'}
               style={{ fontSize: '0.78rem', padding: '0.6rem 1.25rem' }}
             >
-              Verify Ticket Code
+              Verify Code
             </button>
           </div>
 

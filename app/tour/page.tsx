@@ -41,7 +41,10 @@ function TourPageContent() {
           if (matched) setSelectedTour(matched);
         }
       })
-      .catch((err) => console.error(err))
+      .catch(() => {
+        setTours([]);
+        setEvents([]);
+      })
       .finally(() => setLoading(false));
   }, [showId, paymentRef]);
 
@@ -70,8 +73,8 @@ function TourPageContent() {
               <p style={{ color: '#9C948E', fontSize: '1.1rem', maxWidth: 620, margin: '0 auto 1.5rem' }}>
                 Select your pass tier and complete secure Paystack checkout for instant digital QR entry.
               </p>
-              <Link href="/tickets" className="btn-secondary" style={{ fontSize: '0.78rem', gap: '0.45rem' }}>
-                <Ticket size={15} /> Already bought tickets? Retrieve / Verify Pass →
+              <Link href="/tickets" className="btn-secondary" style={{ fontSize: '0.78rem', gap: '0.45rem', textDecoration: 'none' }}>
+                <Ticket size={15} /> Retrieve or Verify a Ticket →
               </Link>
             </div>
           </Reveal>
@@ -161,6 +164,20 @@ function TourPageContent() {
                   <p style={{ color: '#9C948E', maxWidth: 520, margin: '0 auto' }}>
                     New show announcements are on the way. Join the VIP Priority List below for first access.
                   </p>
+                  {waitlistStatus === 'saved' ? <p style={{ color: '#6ee7b7', marginTop: '1rem' }}>You&apos;re on the VIP Priority List!</p> : <form aria-label="VIP Priority Alert signup" onSubmit={async (event) => {
+                    event.preventDefault(); setWaitlistStatus('saving'); setWaitlistError('');
+                    const formElement = event.currentTarget; const values = new FormData(formElement);
+                    try {
+                      const response = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: String(values.get('name') || ''), contact: String(values.get('contact') || ''), source: 'tour' }) });
+                      const result = await response.json(); if (!response.ok) throw new Error(result.error || 'Could not save waitlist entry');
+                      setWaitlistStatus('saved'); formElement.reset();
+                    } catch (error) { setWaitlistStatus('error'); setWaitlistError(error instanceof Error ? error.message : 'Could not join the waitlist.'); }
+                  }} className="tour-alert-form">
+                    <input name="name" required placeholder="Your full name" aria-label="Your full name" />
+                    <input name="contact" required placeholder="WhatsApp number or email" aria-label="WhatsApp number or email" />
+                    <button className="btn-primary" type="submit" disabled={waitlistStatus === 'saving'}>{waitlistStatus === 'saving' ? 'Saving…' : 'Get VIP Alerts'}</button>
+                  </form>}
+                  {waitlistError && <p role="alert" style={{ color: '#fda4af', marginTop: '.75rem' }}>{waitlistError}</p>}
                 </div>
               )}
 

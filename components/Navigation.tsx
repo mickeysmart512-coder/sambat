@@ -3,21 +3,20 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { CalendarCheck, Disc3, Home, Layers, Ticket, User } from 'lucide-react';
+import { CalendarCheck, Disc3, Home, Layers, Ticket, User, Menu, X } from 'lucide-react';
 
 const links = [
   { href: '/', label: 'Home', Icon: Home },
-  { href: '/about', label: 'About', Icon: User },
   { href: '/experiences', label: 'Packages', Icon: Layers },
   { href: '/music', label: 'Mixes', Icon: Disc3 },
   { href: '/tour', label: 'Tickets', Icon: Ticket },
-  { href: '/my-access', label: 'My Access', Icon: User },
 ];
 
 export default function Navigation() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isMobile, setIsMobile] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
@@ -52,12 +51,21 @@ export default function Navigation() {
               {label}
             </Link>
           ))}
+          <Link href={linkWithQuery('/about')} className={pathname === '/about' ? 'desktop-link active' : 'desktop-link'}><User size={16} aria-hidden="true" />About</Link>
+          <Link href={linkWithQuery('/my-access')} className={pathname === '/my-access' ? 'desktop-link active' : 'desktop-link'}><Ticket size={16} aria-hidden="true" />My Access</Link>
         </nav>
+        <button type="button" className="mobile-menu-toggle" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
+          {menuOpen ? <X size={19} /> : <Menu size={19} />}
+        </button>
         <Link href="/booking" className="header-book">
           <CalendarCheck size={isMobile ? 15 : 17} aria-hidden="true" />
           {isMobile ? 'Book' : 'Book Now'}
         </Link>
       </header>
+      {isMobile && menuOpen && <nav className="mobile-menu" aria-label="More navigation">
+        <Link href={linkWithQuery('/about')} onClick={() => setMenuOpen(false)}><User size={17}/> About</Link>
+        <Link href={linkWithQuery('/my-access')} onClick={() => setMenuOpen(false)}><Ticket size={17}/> My Access</Link>
+      </nav>}
       {isMobile && (
         <nav className="bottom-dock" aria-label="Primary navigation">
           {links.map(({ href, label, Icon }) => (

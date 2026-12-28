@@ -45,6 +45,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(data || []);
   } catch (error: any) {
     console.error('Fetch media assets error:', error);
+    // Public media is optional content. Keep public pages usable while storage
+    // credentials or the media table are being configured.
+    if (request.nextUrl.searchParams.get('admin') !== '1') {
+      return NextResponse.json([]);
+    }
     return NextResponse.json({ error: 'Unable to load media assets.' }, { status: 500 });
   }
 }

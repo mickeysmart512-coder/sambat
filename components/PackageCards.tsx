@@ -33,6 +33,7 @@ export default function PackageCards() {
               <span className="package-badge" style={{ color: accents[index] }}>
                 {pkg.badge}
               </span>
+              {pkg.id.toLowerCase().includes('wedding') && <span className="popular-badge">Most Popular</span>}
               <h3>{pkg.name}</h3>
               <p className="package-subtitle">{pkg.subtitle}</p>
               <p className="package-price">{formatPackagePrice(livePrice)}</p>

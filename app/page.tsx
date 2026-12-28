@@ -14,6 +14,9 @@ export default function Home() {
       <Hero />
       <Services />
       <Gallery />
+      <section className="home-social-proof" aria-label="Notable venues">
+        <div className="container"><p>TRUSTED FOR THE BIG MOMENTS</p><h2>The Good Beach <span>·</span> Eko Hotel <span>·</span> Quilox <span>·</span> Landmark <span>·</span> The Terrace</h2></div>
+      </section>
       <TourDates />
       
       {/* Booking Call-To-Action Banner */}
@@ -39,7 +42,7 @@ export default function Home() {
             <div style={{ position: 'relative', zIndex: 1, maxWidth: '750px', margin: '0 auto' }}>
               <div className="badge-live" style={{ marginBottom: '1.5rem' }}>
                 <span className="pulse-dot" />
-                <span>LET'S MAKE HISTORY AT YOUR NEXT SHOW</span>
+                <span>LET&apos;S MAKE HISTORY AT YOUR NEXT SHOW</span>
               </div>
               <h2 style={{ fontSize: 'clamp(2.5rem, 6.5vw, 4.5rem)', fontWeight: 900, marginBottom: '1.2rem', lineHeight: 1 }}>
                 READY TO <span className="neon-text-blue">IGNITE</span> YOUR <span className="text-gradient">EVENT?</span>
