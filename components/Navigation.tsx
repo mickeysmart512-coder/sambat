@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import { CalendarCheck, Disc3, Home, Layers, Ticket, User, Menu, X } from 'lucide-react';
 
 const links = [
@@ -12,7 +12,7 @@ const links = [
   { href: '/tour', label: 'Tickets', Icon: Ticket },
 ];
 
-export default function Navigation() {
+function NavigationContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isMobile, setIsMobile] = useState(true);
@@ -86,4 +86,8 @@ export default function Navigation() {
       )}
     </>
   );
+}
+
+export default function Navigation() {
+  return <Suspense fallback={null}><NavigationContent /></Suspense>;
 }
