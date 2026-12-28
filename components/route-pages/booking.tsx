@@ -232,7 +232,7 @@ export default function BookingPage() {
   }
 
   return (
-    <main style={{ minHeight: '100vh', background: 'radial-gradient(circle at 50% 0%, rgba(0, 242, 255, 0.08) 0%, transparent 60%), #070709' }}>
+    <main style={{ minHeight: '100vh', background: 'radial-gradient(circle at 50% 0%, rgba(0, 242, 255, 0.08) 0%, transparent 60%), #070709' }} data-rope-tag="Booking Form">
       <Navigation />
       
       <section style={{ padding: '8rem 0 5rem' }}>

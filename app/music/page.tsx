@@ -32,7 +32,7 @@ export default function MusicPage() {
         <MusicPlayer />
       </div>
 
-      <section className="section-padding" style={{ background: '#0a0a0f', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+      <section className="section-padding" style={{ background: '#0a0a0f', borderTop: '1px solid rgba(255,255,255,0.06)' }} data-rope-tag="Custom Drops & Jingles">
         <div className="container">
           <div className="glass-card" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '3rem', padding: '3.5rem', alignItems: 'center' }}>
             <div>

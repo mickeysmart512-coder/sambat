@@ -33,7 +33,7 @@ export default function Hero() {
   const video = heroMedia?.media_type === 'video' ? heroMedia?.media_url : null;
 
   return (
-    <section className="editorial-hero">
+    <section className="editorial-hero" data-rope-tag="Hero">
       {video ? (
         <video
           src={video}

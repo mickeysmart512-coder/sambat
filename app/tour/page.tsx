@@ -59,7 +59,7 @@ function TourPageContent() {
 
   return (
     <>
-      <section style={{ padding: '9rem 0 5rem' }}>
+      <section style={{ padding: '9rem 0 5rem' }} data-rope-tag="Live Shows & Passes">
         <div className="container">
           <Reveal>
             <div style={{ textAlign: 'center', marginBottom: '4rem' }}>

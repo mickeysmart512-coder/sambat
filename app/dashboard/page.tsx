@@ -72,7 +72,7 @@ export default function DashboardPage() {
     <main style={{ minHeight: '100vh', background: '#070709', color: '#fff' }}>
       <Navigation />
 
-      <section style={{ padding: '7rem 0 5rem' }}>
+      <section style={{ padding: '7rem 0 5rem' }} data-rope-tag="Client Portal">
         <div className="container">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '3rem', flexWrap: 'wrap', gap: '1.5rem' }}>
             <div>

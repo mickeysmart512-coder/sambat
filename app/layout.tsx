@@ -15,6 +15,7 @@ export const metadata: Metadata = {
 };
 
 import Preloader from "@/components/Preloader";
+import RopeDJLoader from "@/components/RopeDJLoader";
 
 export default function RootLayout({
   children,
@@ -29,6 +30,7 @@ export default function RootLayout({
       <body className={`${jakarta.variable} ${syne.variable} ${mono.variable}`}>
         <Preloader />
         {children}
+        <RopeDJLoader />
       </body>
     </html>
   );

@@ -20,7 +20,7 @@ export default function Home() {
       <TourDates />
       
       {/* Booking Call-To-Action Banner */}
-      <section className="section-padding" style={{ background: 'linear-gradient(to bottom, #070709 0%, #0d0e14 100%)', position: 'relative' }}>
+      <section className="section-padding" style={{ background: 'linear-gradient(to bottom, #070709 0%, #0d0e14 100%)', position: 'relative' }} data-rope-tag="Booking CTA">
         <div className="container">
           <div className="glass-card" style={{ 
             padding: '5rem 2.5rem', 

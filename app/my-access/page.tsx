@@ -34,7 +34,7 @@ export default function MyAccessPage() {
     }catch(e){setError(e instanceof Error?e.message:'Unable to re-query payment')}finally{setLoading(false)}
   };
 
-  return <main style={{minHeight:'100vh',background:'#070709',color:'#fff'}}><Navigation/><section style={{padding:'8rem 0 5rem'}}><div className="container" style={{maxWidth:900}}>
+  return <main style={{minHeight:'100vh',background:'#070709',color:'#fff'}}><Navigation/><section style={{padding:'8rem 0 5rem'}} data-rope-tag="Booking Lookup"><div className="container" style={{maxWidth:900}}>
     <div style={{textAlign:'center',marginBottom:'2rem'}}><div className="badge-live"><Search size={14}/> PUBLIC LOOKUP PORTAL</div><h1 className="section-title">MY <span className="text-gradient">ACCESS</span></h1><p style={{color:'#9C948E'}}>Find your bookings and official tickets using email, WhatsApp phone, or reference code.</p></div>
     <form onSubmit={lookup} className="glass-card" style={{padding:'1.25rem',display:'flex',gap:'0.75rem',flexWrap:'wrap'}}><input style={{flex:'1 1 260px'}} required placeholder="Email, Phone, or Reference" value={query} onChange={e=>setQuery(e.target.value)} /><button className="btn-primary" disabled={loading}><Search size={16}/>{loading?'Searching…':'LOOK UP'}</button></form>
     {error&&<p style={{color:'#fca5a5',marginTop:'1rem'}}>{error}</p>}

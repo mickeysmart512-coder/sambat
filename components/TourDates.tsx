@@ -21,8 +21,8 @@ export default function TourDates() {
 
   if (loading) return null;
 
-  return (
-    <section id="tour" className="section-padding ambient-stage" style={{ position: 'relative' }}>
+    return (
+  <section id="tour" className="section-padding ambient-stage" style={{ position: 'relative' }} data-rope-tag="Live Shows">
       <div className="container">
         <Reveal>
           <div

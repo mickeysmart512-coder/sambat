@@ -61,7 +61,7 @@ function TicketsContent() {
   }, [codeParam, refParam, emailParam]);
 
   return (
-    <section style={{ padding: '8rem 0 5rem', minHeight: '75vh' }}>
+    <section style={{ padding: '8rem 0 5rem', minHeight: '75vh' }} data-rope-tag="Digital Passes">
       <div className="container" style={{ maxWidth: 820 }}>
         <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
           <div className="badge-live" style={{ marginBottom: '1rem' }}>

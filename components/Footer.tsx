@@ -28,6 +28,7 @@ export default function Footer() {
 
   return (
     <footer
+      data-rope-tag="Footer Contact"
       style={{
         padding: '6rem 0 6.5rem',
         background: '#040406',

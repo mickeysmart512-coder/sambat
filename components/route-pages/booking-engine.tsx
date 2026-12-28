@@ -120,7 +120,7 @@ export default function BookingEngine() {
   };
 
   return <main style={{minHeight:'100vh',background:'#070709'}}><Navigation />
-    <section style={{padding:'2rem 0 5rem'}}><div className="container" style={{maxWidth:980}}>
+    <section style={{padding:'2rem 0 5rem'}} data-rope-tag="Event Booking"><div className="container" style={{maxWidth:980}}>
       <div style={{textAlign:'center',marginBottom:'2.5rem'}}><div className="badge-live"><CalendarCheck size={14}/> OFFICIAL BOOKING ENGINE</div><h1 className="section-title">BOOK THE <span className="text-gradient">EXPERIENCE</span></h1></div>
       {success ? <div className="glass-card" style={{padding:'3rem',textAlign:'center'}}><CheckCircle2 size={46} color="#10B981"/><h2 style={{margin:'1rem 0'}}>BOOKING RESERVED</h2><p>Reference: <strong>{success.booking.bookingRef||success.booking.reference}</strong></p><p style={{color:'#9C948E',margin:'1rem 0'}}>Complete payment to lock this date.</p><a className="btn-primary" href={success.authorizationUrl}>PROCEED TO SECURE PAYMENT</a></div> :
       <form onSubmit={submit} className="glass-card" style={{padding:'clamp(1.25rem,4vw,2.5rem)',display:'grid',gap:'1.25rem'}}>

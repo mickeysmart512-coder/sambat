@@ -34,7 +34,7 @@ export default function AboutPage() {
     <main style={{ background: '#070709', minHeight: '100vh', color: '#fff' }}>
       <Navigation />
 
-      <section className="section-padding" style={{ paddingTop: '9rem' }}>
+      <section className="section-padding" style={{ paddingTop: '9rem' }} data-rope-tag="About Portrait">
         <div className="container">
           <div
             style={{
@@ -143,7 +143,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="section-padding" style={{ background: '#0a0a0f', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+      <section className="section-padding" style={{ background: '#0a0a0f', borderTop: '1px solid rgba(255,255,255,0.06)' }} data-rope-tag="Why Clients Choose Sambat">
         <div className="container">
           <Reveal>
             <div style={{ textAlign: 'center', marginBottom: '4rem' }}>

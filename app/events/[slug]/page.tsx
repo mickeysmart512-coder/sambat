@@ -45,7 +45,7 @@ export default function EventTicketPage() {
   const tier=event.ticketTiers?.find((t:any)=>t.id===tierId);
   const remaining=tier?.remaining||0;
 
-  return <main style={{minHeight:'100vh',background:'#070709',color:'#fff'}}><Navigation/><section style={{padding:'8rem 0 5rem'}}><div className="container" style={{maxWidth:980}}>
+  return <main style={{minHeight:'100vh',background:'#070709',color:'#fff'}}><Navigation/><section style={{padding:'8rem 0 5rem'}} data-rope-tag="Event Ticket"><div className="container" style={{maxWidth:980}}>
     {paymentSuccess&&<div className="glass-card" style={{padding:'2rem',textAlign:'center',marginBottom:'2rem'}}><h2 style={{color:'#6ee7b7'}}>Payment Successful! Check your WhatsApp and Email for your official ticket.</h2><p style={{color:'#9C948E'}}>Your digital ticket is ready below.</p></div>}
     <div className="glass-card" style={{overflow:'hidden',marginBottom:'2rem'}}>{event.bannerUrl&&<img src={event.bannerUrl} alt={event.eventTitle} style={{width:'100%',maxHeight:360,objectFit:'cover'}}/>}<div style={{padding:'2rem'}}><div style={{color:'#FCBF49',fontWeight:900}}>{event.artistName}</div><h1>{event.eventTitle}</h1><p style={{color:'#9C948E'}}>{event.description}</p><p>{event.venueName} · {event.venueAddress}</p><p>{event.eventDate} {event.eventTime}</p></div></div>
     {tickets.length>0?<div style={{display:'grid',gap:'1.25rem'}}>{tickets.map((ticket:any)=><TicketPass key={ticket.id||ticket.ticket_code} ticket={ticket}/>)}</div>:event.isAuthorizedSeller?<form onSubmit={checkout} className="glass-card" style={{padding:'2rem',display:'grid',gap:'1rem'}}>

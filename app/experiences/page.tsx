@@ -8,7 +8,7 @@ export default function ExperiencesPage() {
   return <main style={{ background: '#090808', minHeight: '100vh', color: '#fff' }}>
     <Navigation />
     <div style={{ paddingTop: '6rem' }}><Gallery /></div>
-    <section className="section-padding" style={{ background: '#141110' }}>
+    <section className="section-padding" style={{ background: '#141110' }} data-rope-tag="Performance Packages">
       <div className="container">
         <header style={{ textAlign: 'center', marginBottom: '3rem' }}>
           <div className="badge-live" style={{ marginBottom: '1rem' }}>PERFORMANCE PACKAGES</div>

@@ -45,7 +45,7 @@ export default function Gallery() {
   }
 
   return (
-    <section id="gallery" className="section-padding" style={{ background: '#050505' }}>
+    <section id="gallery" className="section-padding" style={{ background: '#050505' }} data-rope-tag="Live Highlights">
       <div className="container">
         <Reveal>
           <header style={{ textAlign: 'center', marginBottom: '3rem' }}>
